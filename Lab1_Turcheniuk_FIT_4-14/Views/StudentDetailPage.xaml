@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Lab1_Turcheniuk_FIT_4_14.Views.StudentDetailPage"
+             Title="Деталі студента">
+
+    <VerticalStackLayout Padding="30" Spacing="15">
+
+        <Label Text="Детальна інформація про студента"
+               FontSize="26"
+               FontAttributes="Bold"
+               HorizontalOptions="Center" />
+
+        <BoxView HeightRequest="1"
+                Color="Gray" />
+
+        <Label Text="{Binding FullName, Mode=OneWay, StringFormat='Студент: {0}'}"
+                FontSize="18" />
+
+        <Label Text="{Binding Group, Mode=OneWay, StringFormat='Група: {0}'}"
+                FontSize="18" />
+
+        <Label Text="Середній бал:"
+                FontSize="18" />
+
+        <Label Text="{Binding AverageScore, Mode=OneWay, StringFormat='{0:F2}'}"
+                FontSize="20"
+                FontAttributes="Bold" />
+
+        <Stepper Minimum="0"
+                Maximum="5"
+                Increment="0.1"
+                Value="{Binding AverageScore, Mode=TwoWay}" />
+
+        <Button Text="Зберегти"
+                Command="{Binding SaveCommand}" />
+
+        <Button Text="Назад"
+                Command="{Binding GoBackCommand}" />
+
+    </VerticalStackLayout>
+
+</ContentPage>
+    

@@ -11,16 +11,47 @@ using Lab1_Turcheniuk_FIT_4_14.Models;
 
 namespace Lab1_Turcheniuk_FIT_4_14.ViewModels
 {
-    public class StudentViewModel : INotifyPropertyChanged
+    public class StudentViewModel : INotifyPropertyChanged, IQueryAttributable
     {
         private Student _student = new();
 
         public ObservableCollection<Student> Students { get; } = new();
         public ICommand AddStudentCommand { get; }
+        public ICommand OpenDetailsCommand { get; }
 
         public StudentViewModel()
         {
             AddStudentCommand = new Command(AddStudent, CanAddStudent);
+            OpenDetailsCommand = new Command<Student>(async (student) =>
+                await OpenDetailsAsync(student));
+        }
+
+        private async Task OpenDetailsAsync(Student student)
+        {
+            if (student is null) return;
+
+            var parameters = new Dictionary<string, object>
+            {
+                { "SelectedStudent", student }
+            };
+
+            await Shell.Current.GoToAsync("studentdetail", parameters);
+        }
+
+        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        {
+            if (query.TryGetValue("OriginalStudent", out var original)
+                && original is Student originalStudent
+                && query.TryGetValue("UpdatedStudent", out var updated)
+                && updated is Student updatedStudent)
+            {
+                int index = Students.IndexOf(originalStudent);
+
+                if (index >= 0)
+                {
+                    Students[index] = updatedStudent;
+                }
+            }
         }
 
         private void AddStudent()
