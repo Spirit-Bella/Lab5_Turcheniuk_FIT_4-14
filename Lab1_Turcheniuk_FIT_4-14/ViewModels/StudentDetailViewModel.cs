@@ -7,12 +7,14 @@ using System.Threading.Tasks;
 using System.ComponentModel;
 using Microsoft.Maui.Controls;
 using Lab1_Turcheniuk_FIT_4_14.Models;
+using Lab1_Turcheniuk_FIT_4_14.Repositories;
 
 namespace Lab1_Turcheniuk_FIT_4_14.ViewModels
 {
     public class StudentDetailViewModel : IQueryAttributable, INotifyPropertyChanged
     {
         private Student? _selectedStudent;
+        private readonly IStudentRepository _repository;
         public string FullName { get; set; } = string.Empty;
         public string Group { get; set; } = string.Empty;
         
@@ -32,32 +34,31 @@ namespace Lab1_Turcheniuk_FIT_4_14.ViewModels
         }
         public ICommand GoBackCommand { get; }
         public ICommand SaveCommand { get; }
-        public StudentDetailViewModel()
+        public StudentDetailViewModel(IStudentRepository repository)
         {
+            _repository = repository;
+
             GoBackCommand = new Command(async () =>
                 await Shell.Current.GoToAsync(".."));
+
             SaveCommand = new Command(async () =>
                 await SaveAsync());
         }
+
         private async Task SaveAsync()
         {
-            if (_selectedStudent is null) return;
+            if (_selectedStudent is null)
+                return;
 
-            var updatedStudent = new Student
-            {
-                FullName = FullName,
-                Group = Group,
-                AverageScore = AverageScore
-            };
+            _selectedStudent.FullName = FullName;
+            _selectedStudent.Group = Group;
+            _selectedStudent.AverageScore = AverageScore;
 
-            var parameters = new Dictionary<string, object>
-            {
-                { "OriginalStudent", _selectedStudent },
-                { "UpdatedStudent", updatedStudent }
-            };
+            await _repository.SaveAsync(_selectedStudent);
 
-            await Shell.Current.GoToAsync("..", parameters);
+            await Shell.Current.GoToAsync("..");
         }
+
         public void ApplyQueryAttributes(IDictionary<string, object> query)
         {
             if (query.TryGetValue("SelectedStudent", out var value)

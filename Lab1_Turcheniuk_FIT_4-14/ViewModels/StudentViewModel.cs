@@ -7,23 +7,91 @@ using System.ComponentModel;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Storage;
 using Lab1_Turcheniuk_FIT_4_14.Models;
+using Lab1_Turcheniuk_FIT_4_14.Repositories;
+using Lab1_Turcheniuk_FIT_4_14.Services;
 
 namespace Lab1_Turcheniuk_FIT_4_14.ViewModels
 {
     public class StudentViewModel : INotifyPropertyChanged, IQueryAttributable
     {
         private Student _student = new();
+        private readonly IStudentRepository _repository;
+
+        private readonly SyncService _syncService;
+
+        private readonly EncryptionService _encryptionService;
 
         public ObservableCollection<Student> Students { get; } = new();
         public ICommand AddStudentCommand { get; }
         public ICommand OpenDetailsCommand { get; }
+        public ICommand LoadCommand { get; }
+        public ICommand DeleteStudentCommand { get; }
 
-        public StudentViewModel()
+        public StudentViewModel(
+            IStudentRepository repository,
+            SyncService syncService,
+            EncryptionService encryptionService)
         {
+            _repository = repository;
+            _syncService = syncService;
+            _encryptionService = encryptionService;
             AddStudentCommand = new Command(AddStudent, CanAddStudent);
+
             OpenDetailsCommand = new Command<Student>(async (student) =>
                 await OpenDetailsAsync(student));
+
+            LoadCommand = new Command(async () =>
+                await LoadAsync());
+
+            DeleteStudentCommand = new Command<Student>(async (student) =>
+                await DeleteStudentAsync(student));
+
+            RestoreState();
+        }
+
+        public void SaveState()
+        {
+            Preferences.Set("StudentName", FullName);
+            Preferences.Set("StudentGroup", Group);
+            Preferences.Set("StudentScore", AverageScore);
+        }
+
+        public void RestoreState()
+        {
+            FullName = Preferences.Get("StudentName", "");
+            Group = Preferences.Get("StudentGroup", "");
+            AverageScore = Preferences.Get("StudentScore", 0.0);
+        }
+
+        public async Task LoadAsync()
+        {
+            Students.Clear();
+
+            var students = await _repository.GetAllAsync();
+
+            foreach (var student in students)
+            {
+                student.FullName =
+                    _encryptionService.Decrypt(student.FullName);
+
+                Students.Add(student);
+            }
+        }
+
+        private async Task DeleteStudentAsync(Student student)
+        {
+            if (student == null)
+                return;
+
+            await _repository.DeleteAsync(student);
+            await _syncService.AddToQueueAsync(
+                "Student",
+                "Delete",
+            student.FullName);
+
+            Students.Remove(student);
         }
 
         private async Task OpenDetailsAsync(Student student)
@@ -54,14 +122,25 @@ namespace Lab1_Turcheniuk_FIT_4_14.ViewModels
             }
         }
 
-        private void AddStudent()
+        private async void AddStudent()
         {
-            Students.Add(new Student
+            var student = new Student
             {
-                FullName = FullName,
+                FullName = _encryptionService.Encrypt(FullName),
                 Group = Group,
                 AverageScore = AverageScore
-            });
+            };
+
+            await _repository.SaveAsync(student);
+
+            await _syncService.AddToQueueAsync(
+                "Student",
+                "Insert",
+                student.FullName);
+
+            await LoadAsync();
+
+            SaveState();
 
             FullName = string.Empty;
             Group = string.Empty;

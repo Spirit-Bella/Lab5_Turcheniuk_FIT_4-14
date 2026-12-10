@@ -7,7 +7,8 @@ namespace Lab1_Turcheniuk_FIT_4_14
         public AppShell()
         {
             InitializeComponent();
-            Routing.RegisterRoute("studentdetail", typeof(StudentDetailPage));
+            Routing.RegisterRoute("studentdetail",
+                typeof(StudentDetailPage));
         }
     }
 }

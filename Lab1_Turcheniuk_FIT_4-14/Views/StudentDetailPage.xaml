@@ -14,18 +14,16 @@
         <BoxView HeightRequest="1"
                 Color="Gray" />
 
-        <Label Text="{Binding FullName, Mode=OneWay, StringFormat='Студент: {0}'}"
-                FontSize="18" />
+        <Entry Text="{Binding FullName, Mode=TwoWay}"
+               Placeholder="Введіть ПІБ студента" />
 
-        <Label Text="{Binding Group, Mode=OneWay, StringFormat='Група: {0}'}"
-                FontSize="18" />
+        <Entry Text="{Binding Group, Mode=TwoWay}"
+               Placeholder="Введіть групу" />
 
-        <Label Text="Середній бал:"
-                FontSize="18" />
-
-        <Label Text="{Binding AverageScore, Mode=OneWay, StringFormat='{0:F2}'}"
-                FontSize="20"
-                FontAttributes="Bold" />
+        <Label Text="{Binding AverageScore,
+              StringFormat='Середній бал: {0:F2}'}"
+               FontSize="20"
+               FontAttributes="Bold" />
 
         <Stepper Minimum="0"
                 Maximum="5"
@@ -39,6 +37,6 @@
                 Command="{Binding GoBackCommand}" />
 
     </VerticalStackLayout>
-
+    
 </ContentPage>
     

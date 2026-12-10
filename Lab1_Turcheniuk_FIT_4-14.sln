@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37710.0 d17.14
+VisualStudioVersion = 17.14.37710.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lab1_Turcheniuk_FIT_4-14", "Lab1_Turcheniuk_FIT_4-14\Lab1_Turcheniuk_FIT_4-14.csproj", "{8E44C41E-5EC2-4C51-8412-957CFB337CF1}"
 EndProject

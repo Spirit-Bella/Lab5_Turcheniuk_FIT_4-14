@@ -13,6 +13,9 @@
                    FontAttributes="Bold"
                    HorizontalOptions="Center" />
 
+            <Button Text="Налаштування"
+                    Clicked="Settings_Clicked"/>
+
             <Label Text="ПІБ студента" />
 
             <Entry Text="{Binding FullName, Mode=TwoWay}"
@@ -71,6 +74,12 @@
                                               Source={x:Reference MainStudentPage}}"
                                     CommandParameter="{Binding .}" />
 
+                            <Button Text="Видалити"
+                                    TextColor="Red"
+                                    Command="{Binding BindingContext.DeleteStudentCommand,
+                                              Source={x:Reference MainStudentPage}}"
+                                    CommandParameter="{Binding .}" />
+
                             <BoxView HeightRequest="1"
                                      Color="Gray" />
 
@@ -82,3 +91,4 @@
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
+    
