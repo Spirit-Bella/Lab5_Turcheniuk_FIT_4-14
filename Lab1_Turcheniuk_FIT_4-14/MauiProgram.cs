@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Serilog;
+using Serilog.Events;
+using Microsoft.Extensions.Logging;
 using Lab1_Turcheniuk_FIT_4_14.Views;
 using Lab1_Turcheniuk_FIT_4_14.Services;
 using Lab1_Turcheniuk_FIT_4_14.Repositories;
@@ -9,7 +11,21 @@ namespace Lab1_Turcheniuk_FIT_4_14
     {
         public static MauiApp CreateMauiApp()
         {
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Debug()
+                .WriteTo.Console()
+                .WriteTo.File(
+                    Path.Combine(
+                        FileSystem.AppDataDirectory,
+                        "logs",
+                        "app-.log"),
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 7,
+                shared: true)
+            .CreateLogger();
+
             var builder = MauiApp.CreateBuilder();
+
             builder
                 .UseMauiApp<App>()
                 .ConfigureFonts(fonts =>
@@ -21,6 +37,11 @@ namespace Lab1_Turcheniuk_FIT_4_14
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+
+            builder.Logging.AddSerilog(
+                Log.Logger,
+                dispose: true);
+
             builder.Services.AddSingleton<IAppStateService, AppStateService>();
             string dbPath = Path.Combine(
                 FileSystem.AppDataDirectory,
@@ -33,6 +54,7 @@ namespace Lab1_Turcheniuk_FIT_4_14
             builder.Services.AddSingleton<EncryptionService>();
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<StudentDetailPage>();
+            builder.Services.AddSingleton<CrashService>();
             return builder.Build();
         }
     }

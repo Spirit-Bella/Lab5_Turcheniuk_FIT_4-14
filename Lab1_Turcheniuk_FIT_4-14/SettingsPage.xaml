@@ -18,6 +18,12 @@
         <Button Text="Темна тема"
                 Clicked="DarkTheme_Clicked"/>
 
+        <Button Text="Згенерувати помилку"
+                Clicked="GenerateError_Clicked"/>
+
+        <Button Text="Перегляд логів"
+                Clicked="OpenLogs_Clicked"/>
+
     </VerticalStackLayout>
 </ContentPage>
     

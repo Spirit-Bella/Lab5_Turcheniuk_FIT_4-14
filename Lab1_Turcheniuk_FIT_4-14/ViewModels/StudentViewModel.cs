@@ -11,6 +11,7 @@ using Microsoft.Maui.Storage;
 using Lab1_Turcheniuk_FIT_4_14.Models;
 using Lab1_Turcheniuk_FIT_4_14.Repositories;
 using Lab1_Turcheniuk_FIT_4_14.Services;
+using Serilog;
 
 namespace Lab1_Turcheniuk_FIT_4_14.ViewModels
 {
@@ -78,18 +79,32 @@ namespace Lab1_Turcheniuk_FIT_4_14.ViewModels
 
                 Students.Add(student);
             }
+
+            Log.Information(
+                "Завантажено {Count} студентів",
+                Students.Count);
         }
 
         private async Task DeleteStudentAsync(Student student)
         {
             if (student == null)
+            {
+                Log.Warning(
+                    "Спроба видалити порожній запис");
+
                 return;
+            }
 
             await _repository.DeleteAsync(student);
+
+            Log.Information(
+                "Студента видалено: {Name}",
+                student.FullName);
+
             await _syncService.AddToQueueAsync(
                 "Student",
                 "Delete",
-            student.FullName);
+                student.FullName);
 
             Students.Remove(student);
         }
@@ -133,10 +148,17 @@ namespace Lab1_Turcheniuk_FIT_4_14.ViewModels
 
             await _repository.SaveAsync(student);
 
+            Log.Information(
+                "Студента додано: {Name}",
+                FullName);
+
             await _syncService.AddToQueueAsync(
                 "Student",
                 "Insert",
                 student.FullName);
+
+            Log.Debug(
+                "Черга синхронізації поповнена");
 
             await LoadAsync();
 

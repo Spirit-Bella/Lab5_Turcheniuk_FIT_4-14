@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Lab1_Turcheniuk_FIT_4_14.LogsPage"
+    Title="Логи">
+
+    <ScrollView>
+
+        <VerticalStackLayout
+            Padding="20"
+            Spacing="10">
+
+            <Label
+                Text="Журнал подій"
+                FontSize="24"
+                FontAttributes="Bold" />
+
+            <Picker
+                x:Name="LevelPicker"
+                Title="Рівень логів"
+                SelectedIndexChanged="LevelPicker_SelectedIndexChanged">
+
+                <Picker.Items>
+                    <x:String>Усі</x:String>
+                    <x:String>INF</x:String>
+                    <x:String>WRN</x:String>
+                    <x:String>ERR</x:String>
+                    <x:String>FTL</x:String>
+                </Picker.Items>
+            </Picker>
+
+            <Editor
+                x:Name="LogsEditor"
+                AutoSize="TextChanges"
+                IsReadOnly="True"
+                HeightRequest="500"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
+    
